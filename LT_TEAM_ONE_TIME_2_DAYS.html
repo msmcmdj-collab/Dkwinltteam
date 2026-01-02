@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>『 𝗟𝗧 𝗧𝗘𝗔𝗠 』</title>
+
+<style>
+html,body{
+  height:100%;
+  margin:0;
+  padding:0;
+  background:linear-gradient(135deg,#050b2e,#000000);
+  overflow:hidden;
+  font-family:Arial, sans-serif;
+}
+
+iframe{
+  position:fixed;
+  top:0; left:0;
+  width:100%;
+  height:100%;
+  border:none;
+  z-index:1;
+}
+
+#uiContainer{
+  position:fixed;
+  top:0; left:0;
+  width:100%;
+  height:100%;
+  z-index:9999999;
+  pointer-events:none;
+}
+
+#loginBox, #modBox{
+  pointer-events:auto;
+  position:fixed;
+  cursor:move;
+  user-select:none;
+}
+
+/* LOGIN BOX */
+#loginBox{
+  top:20px;
+  left:20px;
+  width:140px;
+  height:110px;
+  background:linear-gradient(145deg,#0b144a,#020418);
+  border:3px solid #ffd700;
+  border-radius:22px;
+  padding:10px;
+  box-shadow:0 0 15px #ffd700,0 0 35px #1e90ff;
+  text-align:center;
+}
+
+.title{
+  font-size:14px;
+  font-weight:bold;
+  background:linear-gradient(90deg,#ffd700,#1e90ff);
+  -webkit-background-clip:text;
+  color:transparent;
+  margin-bottom:6px;
+}
+
+#pwd{
+  width:95px;
+  padding:5px;
+  background:#000;
+  border:2px solid #1e90ff;
+  border-radius:12px;
+  color:#ffd700;
+  text-align:center;
+  font-size:11px;
+  margin:5px auto;
+  display:block;
+}
+
+#loginBtn{
+  width:95px;
+  padding:7px;
+  margin-top:6px;
+  background:linear-gradient(90deg,#ffd700,#ffae00);
+  border:none;
+  border-radius:12px;
+  color:#000;
+  font-weight:bold;
+  font-size:12px;
+  cursor:pointer;
+}
+
+/* MOD BOX */
+#modBox{
+  top:20px;
+  right:20px;
+  width:145px;
+  background:linear-gradient(145deg,#020418,#0b144a);
+  border:2px solid #1e90ff;
+  border-radius:20px;
+  padding:12px 10px;
+  box-shadow:0 0 18px #1e90ff,0 0 40px #ffd700;
+  text-align:center;
+  color:white;
+  display:none;
+}
+
+.mod-title{
+  font-size:15px;
+  font-weight:bold;
+  background:linear-gradient(90deg,#1e90ff,#ffd700);
+  -webkit-background-clip:text;
+  color:transparent;
+}
+
+.time{
+  font-size:11px;
+  color:#7fdcff;
+  margin-top:5px;
+}
+
+.count{
+  font-size:18px;
+  font-weight:bold;
+  color:#ffd700;
+}
+
+.signal{
+  font-size:22px;
+  font-weight:bold;
+  margin-top:4px;
+  color:#00ffcc;
+}
+</style>
+</head>
+
+<body>
+
+<iframe src="https://dkwin9.com/#/register?invitationCode=25711143962"></iframe>
+
+<div id="uiContainer">
+  <div id="loginBox">
+    <div class="title">『 𝗟𝗧 𝗧𝗘𝗔𝗠 』</div>
+    <input id="pwd" type="password" placeholder="Password">
+    <button id="loginBtn" onclick="login()">Login</button>
+  </div>
+
+  <div id="modBox">
+    <div class="mod-title">『 𝗟𝗧 𝗧𝗘𝗔𝗠 』</div>
+    <div class="time" id="timeNow">00:00:00</div>
+    <div class="count" id="countDown">0s</div>
+    <div class="signal" id="signalText">SMALL</div>
+  </div>
+</div>
+
+<script>
+/* ===== SETTINGS ===== */
+const PASSWORD = "maruf123";
+const VALID_DAYS = 2; // 2 days usage
+
+const LOGIN_KEY = "LT_LOGGED_IN";
+const START_KEY = "LT_2DAY_START";
+
+/* ===== CHECK EXPIRY ===== */
+function isExpired(){
+  const start = localStorage.getItem(START_KEY);
+  if(!start) return false;
+  return (Date.now() - Number(start)) > (VALID_DAYS*24*60*60*1000);
+}
+
+/* ===== AUTO BLOCK IF EXPIRED ===== */
+if(isExpired()){
+  document.body.innerHTML = `
+  <div style="height:100vh;display:flex;align-items:center;justify-content:center;
+  background:black;color:#ffd700;font-size:22px;font-weight:bold;text-align:center;">
+  ⛔ ACCESS EXPIRED<br><br>LT TEAM
+  </div>`;
+  throw new Error("Expired");
+}
+
+/* ===== AUTO LOGIN IF ALREADY USED ===== */
+if(localStorage.getItem(LOGIN_KEY)==="true"){
+  loginBox.style.display="none";
+  modBox.style.display="block";
+}
+
+/* ===== LOGIN (ONE TIME ONLY) ===== */
+function login(){
+  if(localStorage.getItem(LOGIN_KEY)==="true"){
+    alert("This password has already been used on this device");
+    return;
+  }
+
+  if(pwd.value.trim()===PASSWORD){
+    localStorage.setItem(LOGIN_KEY,"true");
+    localStorage.setItem(START_KEY,Date.now());
+    loginBox.style.display="none";
+    modBox.style.display="block";
+  }else{
+    alert("Wrong Password");
+  }
+}
+
+/* ===== CLOCK ===== */
+setInterval(()=>{
+  timeNow.innerText=new Date().toLocaleTimeString("en-GB");
+},1000);
+
+/* ===== SIGNAL ===== */
+let prev30=Math.floor(new Date().getSeconds()/30);
+setInterval(()=>{
+  const sec=new Date().getSeconds();
+  countDown.innerText=(30-(sec%30))+"s";
+  let curr30=Math.floor(sec/30);
+  if(curr30!==prev30){
+    signalText.innerText=Math.random()>0.5?"BIG":"SMALL";
+    prev30=curr30;
+  }
+},200);
+
+/* ===== DRAG ===== */
+function drag(el){
+  let x=0,y=0,d=false;
+  el.addEventListener("mousedown",e=>{d=true;x=e.offsetX;y=e.offsetY});
+  document.addEventListener("mousemove",e=>{
+    if(d){
+      el.style.left=e.pageX-x+"px";
+      el.style.top=e.pageY-y+"px";
+    }
+  });
+  document.addEventListener("mouseup",()=>d=false);
+}
+drag(loginBox);
+drag(modBox);
+</script>
+
+</body>
+</html>
